@@ -1,0 +1,461 @@
+/* ===================================== */
+/* ECOSSISTEMA 2D — DIORAMA POR CAMADAS */
+/* ===================================== */
+
+/* ─────────────────────────────────────
+   CONTAINER GERAL
+───────────────────────────────────── */
+
+#ecosistemaContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px 0;
+}
+
+/* ─────────────────────────────────────
+   SCENE — o diorama em si
+   (background = céu, definido por .bioma-*)
+───────────────────────────────────── */
+
+.eco-scene {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+    /* fallback se nenhum bioma for aplicado */
+    background: linear-gradient(to bottom, #1a2a1a 0%, #0d1a0d 100%);
+}
+
+/* ─────────────────────────────────────
+   SYSTEM DE CAMADAS (z-index)
+   
+   0 — background (céu via .bioma-* bg)
+   1 — eco-atmosfera
+   2 — eco-fundo
+   3 — eco-cenario
+   4 — eco-chao
+   5 — eco-animais
+   10 — eco-header (UI)
+───────────────────────────────────── */
+
+.eco-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ─────────────────────────────────────
+   CAMADA 1: ATMOSFERA
+   (névoa, neblina sutil no topo)
+───────────────────────────────────── */
+
+.eco-atmosfera {
+    z-index: 1;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.04) 0%,
+        transparent 40%
+    );
+}
+
+/* ─────────────────────────────────────
+   CAMADA 2: FUNDO DISTANTE
+   (silhueta de vegetação ao fundo)
+───────────────────────────────────── */
+
+.eco-fundo {
+    z-index: 2;
+}
+
+/* ─────────────────────────────────────
+   CAMADA 3: CENÁRIO
+   (elementos individuais: árvores etc.)
+───────────────────────────────────── */
+
+.eco-cenario {
+    z-index: 3;
+}
+
+/* cada elemento é posicionado absolutamente */
+.eco-elem {
+    position: absolute;
+    transform: translateX(-50%);
+    transform-origin: bottom center;
+    line-height: 0;
+}
+
+/* elementos especiais que são divs, não SVGs */
+.eco-rio {
+    position: absolute;
+    left: -5%;
+    top: 60%;
+    width: 110%;
+    height: 28%;
+    background: linear-gradient(
+        to bottom,
+        rgba(30, 110, 90, 0.85),
+        rgba(10, 50, 45, 0.95)
+    );
+    border-radius: 40% 40% 0 0 / 20% 20% 0 0;
+    box-shadow: inset 0 8px 20px rgba(0, 200, 180, 0.12);
+}
+
+.eco-agua-parada {
+    position: absolute;
+    inset: 0;
+    top: 52%;
+    background: linear-gradient(
+        to bottom,
+        rgba(30, 90, 100, 0.7),
+        rgba(10, 50, 65, 0.95)
+    );
+}
+
+.eco-reflexo {
+    position: absolute;
+    left: 25%;
+    top: 68%;
+    width: 50%;
+    height: 20%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(255, 255, 255, 0.08),
+        transparent 70%
+    );
+    border-radius: 50%;
+}
+
+.eco-horizonte {
+    position: absolute;
+    left: 0;
+    top: 48%;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(
+        to right,
+        transparent,
+        rgba(150, 200, 100, 0.3) 20%,
+        rgba(180, 220, 120, 0.4) 50%,
+        rgba(150, 200, 100, 0.3) 80%,
+        transparent
+    );
+    filter: blur(2px);
+}
+
+/* ─────────────────────────────────────
+   CAMADA 4: CHÃO
+   (faixa de solo na base da scene)
+───────────────────────────────────── */
+
+.eco-chao {
+    z-index: 4;
+    top: auto;
+    bottom: 0;
+    height: 22%;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.55),
+        rgba(0, 0, 0, 0.20),
+        transparent
+    );
+}
+
+/* ─────────────────────────────────────
+   CAMADA 5: ANIMAIS
+───────────────────────────────────── */
+
+.eco-animais {
+    z-index: 5;
+}
+
+.eco-animal {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    cursor: default;
+    animation: floatAnimal 4s ease-in-out infinite;
+}
+
+@keyframes floatAnimal {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px);   }
+    50%       { transform: translate(-50%, -50%) translateY(-5px);  }
+}
+
+.eco-sprite {
+    font-size: 26px;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    display: block;
+}
+
+.eco-label {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 3px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+}
+
+/* ─────────────────────────────────────
+   CAMADA 10: HEADER (UI)
+───────────────────────────────────── */
+
+.eco-header {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 13px;
+}
+
+.eco-header strong {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.eco-header small {
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+/* ─────────────────────────────────────
+   ESTADO VAZIO
+───────────────────────────────────── */
+
+.eco-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 14px;
+    text-align: center;
+}
+
+.eco-vazio span {
+    font-size: 40px;
+    opacity: 0.4;
+}
+
+/* ===================================== */
+/* BACKGROUNDS DOS BIOMAS (céu + base)  */
+/* ===================================== */
+
+/* ── AMAZÔNIA ── */
+.bioma-amazonia {
+    background:
+        /* céu verde-escuro úmido */
+        linear-gradient(
+            to bottom,
+            #0B2E1A 0%,
+            #0D3B22 30%,
+            #0A2E1C 60%,
+            #071E13 100%
+        );
+}
+
+/* névoa de fundo da floresta */
+.bioma-amazonia .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 15% 65%, rgba(10, 60, 30, 0.9)  0%, transparent 35%),
+        radial-gradient(ellipse at 85% 60%, rgba(8,  50, 25, 0.85) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 70%, rgba(5,  40, 20, 0.7)  0%, transparent 50%);
+}
+
+/* rio ao fundo */
+.bioma-amazonia .eco-fundo::after {
+    content: "";
+    position: absolute;
+    left: 20%;
+    top: 58%;
+    width: 60%;
+    height: 30%;
+    background: linear-gradient(
+        to bottom,
+        rgba(20, 80, 70, 0.7),
+        rgba(8,  45, 40, 0.9)
+    );
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    filter: blur(1px);
+}
+
+/* ── CERRADO ── */
+.bioma-cerrado {
+    background:
+        linear-gradient(
+            to bottom,
+            #4A7C59 0%,
+            #6B8E4E 35%,
+            #8B7355 65%,
+            #6B5B3E 100%
+        );
+}
+
+.bioma-cerrado .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* céu aberto e claro */
+        linear-gradient(
+            to bottom,
+            rgba(135, 180, 100, 0.3) 0%,
+            transparent 50%
+        ),
+        /* solo seco ao fundo */
+        radial-gradient(ellipse at 50% 90%, rgba(100, 80, 45, 0.5) 0%, transparent 60%);
+}
+
+/* ── PANTANAL ── */
+.bioma-pantanal {
+    background:
+        linear-gradient(
+            to bottom,
+            #1A3A4A 0%,
+            #1E4D5C 30%,
+            #1A5A5A 60%,
+            #0D3535 100%
+        );
+}
+
+.bioma-pantanal .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* reflexo de céu na água */
+        linear-gradient(
+            to bottom,
+            transparent 45%,
+            rgba(20, 80, 90, 0.6) 55%,
+            rgba(10, 50, 60, 0.8) 100%
+        );
+}
+
+/* ── CAATINGA ── */
+.bioma-caatinga {
+    background:
+        linear-gradient(
+            to bottom,
+            #C4956A 0%,
+            #B8854E 30%,
+            #A0723C 60%,
+            #7A5530 100%
+        );
+}
+
+.bioma-caatinga .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* sol forte */
+        radial-gradient(circle at 70% 15%, rgba(255, 200, 100, 0.25) 0%, transparent 40%),
+        /* solo rachado ao longe */
+        linear-gradient(
+            to bottom,
+            transparent 50%,
+            rgba(100, 65, 30, 0.4) 100%
+        );
+}
+
+/* linhas de solo rachado */
+.bioma-caatinga .eco-chao {
+    background:
+        repeating-linear-gradient(
+            92deg,
+            transparent,
+            transparent 18px,
+            rgba(0,0,0,0.07) 18px,
+            rgba(0,0,0,0.07) 20px
+        ),
+        repeating-linear-gradient(
+            2deg,
+            transparent,
+            transparent 22px,
+            rgba(0,0,0,0.05) 22px,
+            rgba(0,0,0,0.05) 24px
+        ),
+        linear-gradient(to top, rgba(0,0,0,0.4), rgba(0,0,0,0.15), transparent);
+}
+
+/* ── MATA ATLÂNTICA ── */
+.bioma-mata {
+    background:
+        linear-gradient(
+            to bottom,
+            #062112 0%,
+            #0D3B1F 30%,
+            #0A2E18 65%,
+            #051810 100%
+        );
+}
+
+.bioma-mata .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 10% 60%, rgba(15, 60, 25, 0.9)  0%, transparent 35%),
+        radial-gradient(ellipse at 90% 55%, rgba(12, 50, 22, 0.85) 0%, transparent 38%),
+        radial-gradient(ellipse at 50% 75%, rgba(8,  38, 18, 0.8)  0%, transparent 45%),
+        /* raiozinho de luz filtrando */
+        linear-gradient(
+            170deg,
+            rgba(80, 160, 80, 0.06) 0%,
+            transparent 40%
+        );
+}
+
+/* ── PAMPA ── */
+.bioma-pampa {
+    background:
+        linear-gradient(
+            to bottom,
+            #5BA3D9 0%,
+            #7EC8E3 20%,
+            #A8D5A2 45%,
+            #7A9E5E 65%,
+            #5A7A40 100%
+        );
+}
+
+.bioma-pampa .eco-fundo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* nuvens sutis */
+        radial-gradient(ellipse at 25% 15%, rgba(255,255,255,0.12) 0%, transparent 30%),
+        radial-gradient(ellipse at 70% 10%, rgba(255,255,255,0.08) 0%, transparent 25%),
+        /* linha de horizonte plano */
+        linear-gradient(
+            to bottom,
+            transparent 42%,
+            rgba(90, 130, 60, 0.4) 44%,
+            transparent 46%
+        );
+}
